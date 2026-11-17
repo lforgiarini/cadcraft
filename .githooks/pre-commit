@@ -1,0 +1,30 @@
+#!/bin/sh
+# Controlli prima di ogni commit (ramo forgiarini). Attivazione, una volta per copia del repo:
+#   git config core.hooksPath .githooks
+# Salta il controllo solo con `git commit --no-verify`, e dillo nel messaggio del commit.
+# Per includere anche i test: CC_HOOK_TESTS=1 git commit ...
+export PATH="$HOME/.cargo/bin:$PATH"
+
+# 1. Marcatori di conflitto lasciati nei file in preparazione.
+if git diff --cached -U0 | grep -E '^\+(<<<<<<< |=======$|>>>>>>> )' >/dev/null; then
+    echo "pre-commit: marcatori di conflitto (<<<<<<<, =======, >>>>>>>) nei file da committare" >&2
+    exit 1
+fi
+
+# 2. Solo se cambia codice Rust o Cargo.
+if ! git diff --cached --name-only | grep -E '\.(rs|toml)$|^Cargo\.lock$' >/dev/null; then
+    exit 0
+fi
+
+echo "pre-commit: cargo fmt"
+cargo fmt --all -- --check || { echo "pre-commit: formattazione: lancia 'cargo fmt --all'" >&2; exit 1; }
+
+# `xtask` escluso: sul main ufficiale ha un import inutilizzato (`walk`) che fa fallire `cargo xtask ci`.
+echo "pre-commit: cargo clippy (tutto tranne xtask)"
+cargo clippy --workspace --exclude xtask --all-targets -- -D warnings || exit 1
+
+if [ -n "$CC_HOOK_TESTS" ]; then
+    echo "pre-commit: cargo test"
+    cargo test --workspace --exclude xtask || exit 1
+fi
+exit 0
