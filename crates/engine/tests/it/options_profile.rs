@@ -352,7 +352,7 @@ fn preview_filter_excludes_each_kind_it_names() {
 #[test]
 fn proxyobjectsimport_is_a_profile_variable_so_it_survives_restarts() {
     let mut a = Session::new();
-    assert_eq!(profile(&a)["PROXYOBJECTSIMPORT"], json!(0), "proxies stay as read by default");
+    assert_eq!(profile(&a)["PROXYOBJECTSIMPORT"], json!(2), "this build opens proxies as blocks by default");
     a.execute("options", &json!({"PROXYOBJECTSIMPORT": 2})).unwrap();
     let saved = profile(&a);
     assert_eq!(saved["PROXYOBJECTSIMPORT"], json!(2));
@@ -364,5 +364,5 @@ fn proxyobjectsimport_is_a_profile_variable_so_it_survives_restarts() {
     restore(&mut b, &json!({"PROXYOBJECTSIMPORT": 7}));
     assert_eq!(profile(&b)["PROXYOBJECTSIMPORT"], json!(2));
     let r = b.execute("options", &json!({"reset": true})).unwrap();
-    assert_eq!(r["PROXYOBJECTSIMPORT"], json!(0));
+    assert_eq!(r["PROXYOBJECTSIMPORT"], json!(2));
 }

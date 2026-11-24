@@ -1824,8 +1824,9 @@ mod proxy_objects_import_on_open_tests {
     #[test]
     fn a_proxy_opens_as_it_is_unless_proxyobjectsimport_says_otherwise() {
         let mut s = Session::new();
+        crate::sysvars::set(&mut s, "PROXYOBJECTSIMPORT", &json!(0)).unwrap();
         let i = add_read(&mut s, with_proxy(), false, "a.dxf", None, None);
-        assert_eq!(proxies(&s, i), 1, "left as read by default");
+        assert_eq!(proxies(&s, i), 1, "left as read when it is 0");
         crate::sysvars::set(&mut s, "PROXYOBJECTSIMPORT", &json!(1)).unwrap();
         let i = add_read(&mut s, with_proxy(), false, "b.dxf", None, None);
         assert_eq!(proxies(&s, i), 0, "exploded as it opens");
@@ -1982,6 +1983,7 @@ mod proxy_objects_import_on_open_tests {
     fn proxies_can_become_blocks_that_explode_back_into_their_picture() {
         use super::super::modify::{ProxyAs, explode_proxies};
         let mut s = Session::new();
+        crate::sysvars::set(&mut s, "PROXYOBJECTSIMPORT", &json!(0)).unwrap();
         let i = add_read(&mut s, with_proxy(), false, "a.dxf", None, None);
         let proxy = s.docs[i].doc.model.iter().find(|e| matches!(&e.kind, EntityKind::Unknown(_))).map(|e| e.handle).unwrap();
         assert_eq!(explode_proxies(&mut s, ProxyAs::Blocks).unwrap(), 1);

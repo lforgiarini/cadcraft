@@ -1656,7 +1656,8 @@ pub(crate) fn current_preview(app: &CadApp) -> Result<(Value, String), String> {
     let d = app.session.doc().map_err(|e| e.to_string())?;
     let target = app.session.layout_space().tab_name().to_string();
     let page = plot_page(d, &target);
-    let st = PlotState { generation: 0, uid: None, page, target, window: [0.0; 4], copies: 1, center: true, offset_mm: [0.0, 0.0], sheets: Vec::new() };
+    let st =
+        PlotState { generation: 0, uid: None, page, target, window: [0.0; 4], copies: 1, center: true, offset_mm: [0.0, 0.0], sheets: Vec::new() };
     Ok((plot_params(&st, Some(preview_dpi(&st.page))), plot_caption(&st)))
 }
 
