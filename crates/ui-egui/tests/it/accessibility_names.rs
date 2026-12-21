@@ -129,6 +129,7 @@ fn accesskit_root_carries_the_interface_language() {
 #[test]
 fn options_proxy_objects_choice_is_a_named_combo_box_with_its_value() {
     let mut app = CadApp::new(Session::new(), Services::default());
+    app.run("options", serde_json::json!({"PROXYOBJECTSIMPORT": 0})).unwrap();
     menus::activate(&mut app, "options");
     app.ui.dialog = Some("options:files".into());
     let mut h = harness(app);

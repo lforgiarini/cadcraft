@@ -2016,6 +2016,7 @@ mod proxy_objects_import_on_open_tests {
     fn a_proxy_block_never_takes_the_name_of_a_block_already_in_the_drawing() {
         use super::super::modify::{ProxyAs, explode_proxies};
         let mut s = Session::new();
+        crate::sysvars::set(&mut s, "PROXYOBJECTSIMPORT", &json!(0)).unwrap();
         let i = add_read(&mut s, with_proxy(), false, "a.dxf", None, None);
         let proxy = s.docs[i].doc.model.iter().find(|e| matches!(&e.kind, EntityKind::Unknown(_))).map(|e| e.handle).unwrap();
         // A block already has the name the proxy would take, only in other letters.
